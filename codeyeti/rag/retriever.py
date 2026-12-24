@@ -149,7 +149,7 @@ ANSWER:"""
         """
         try:
             models = ollama.list()
-            model_names = [m['name'] for m in models.get('models', [])]
+            model_names = [m.get('model') or m.get('name') for m in models.get('models', [])]
             
             model_available = any(
                 self.llm_model in name or name.startswith(self.llm_model.split(':')[0])
