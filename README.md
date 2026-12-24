@@ -1,85 +1,61 @@
 # CodeYeti
 
-CodeYeti is an AI-powered coding assistant designed to help learners understand, search, run, summarize, and debug code. It uses local LLM support through Ollama, semantic retrieval with ChromaDB, and a Streamlit-based interface for an interactive learning experience.
-
-## GitHub Repository
-
-SSH remote:
-
-```bash
-git@github.com:Priyansu0/Code_Yeti.git
-```
-
-Repository URL:
-
-[github.com/Priyansu0/Code_Yeti](https://github.com/Priyansu0/Code_Yeti)
+CodeYeti helps learners understand, search, run, summarise and debug code. It is a Streamlit app that uses a local language model through [Ollama](https://ollama.com), so your code is not sent to a cloud AI service.
 
 ## Features
 
-- AI code explanations for short and long code snippets
-- Beginner-friendly debugging help with suggested fixes
-- Safe Python code execution with security checks and timeout handling
-- Semantic code search using ChromaDB vector storage
-- RAG-based question answering over uploaded code files
-- File and project summarization
-- Clean Streamlit UI components
-
-## Project Structure
-
-```text
-codeyeti/
-├── agents/        # Code explanation and debugging agents
-├── config/        # Application settings
-├── rag/           # File loading, chunking, embeddings, and retrieval
-├── runner/        # Safe Python code execution
-├── summarizer/    # Code and project summarization
-├── ui/            # Streamlit layout and styling helpers
-└── utils/         # Shared utility functions
-```
+| Tab | What it does |
+|---|---|
+| **Search Code** | Upload `.py`, `.txt` or `.md` files and ask questions about them. Relevant parts are found with ChromaDB. |
+| **Run Code** | Run short Python snippets, or only check their syntax |
+| **Explain Code** | Get an explanation of a piece of code |
+| **Debug Assistant** | Run code that fails and get an explanation and a suggested fix |
+| **Project Summary** | Summarise a piece of code or several files |
 
 ## Requirements
 
-- Python 3.10+
-- Ollama installed and running locally
-- An Ollama model such as `qwen2.5:latest`
+- Python 3.11
+- [Ollama](https://ollama.com/download), installed and running
 
-Python packages used by the project include:
-
-- `ollama`
-- `streamlit`
-- `chromadb`
-
-## Setup
-
-1. Clone the repository:
+## Quick start
 
 ```bash
-git clone git@github.com:Priyansu0/Code_Yeti.git
+git clone https://github.com/Priyansu0/Code_Yeti.git
 cd Code_Yeti
+python3.11 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install ollama "streamlit>=1.52.1" chromadb requests
 ```
 
-2. Create and activate a virtual environment:
+Download the default model. Skip `ollama serve` if Ollama is already running.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-3. Install dependencies:
-
-```bash
-pip install ollama streamlit chromadb
-```
-
-4. Start Ollama and pull the recommended model:
-
-```bash
+ollama serve                       # in a separate terminal
 ollama pull qwen2.5:latest
 ```
 
-## Usage
+Start the app:
 
-Import and use CodeYeti modules in Python:
+```bash
+streamlit run app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open http://127.0.0.1:8501. The sidebar shows whether Ollama is connected and the model is available. ChromaDB downloads a small embedding model the first time you index a file.
+
+## Running code safely
+
+The Run Code tab is made for learning exercises. It blocks risky operations such as `os` and `subprocess`, limits the built-in functions and stops waiting after 30 seconds. **It is not a full sandbox**, so:
+
+- only run code you trust;
+- keep `--server.address 127.0.0.1` in the start command. Without it, the project's settings make the app reachable from other devices on your network.
+
+`import` statements do not work in this tab. These modules are already loaded and can be used directly: `math`, `random`, `datetime`, `json`, `collections`, `itertools`, `functools`, `re`, `string` and `statistics`.
+
+```python
+print(math.sqrt(9))   # works without "import math"
+```
+
+## Use it from Python
 
 ```python
 from codeyeti.agents.explainer import CodeExplainer
@@ -89,12 +65,28 @@ result = explainer.explain("print('Hello, CodeYeti!')")
 print(result["explanation"])
 ```
 
-## Notes
+## Configuration
 
-- The default Ollama endpoint is `http://localhost:11434`.
-- The default model is `qwen2.5:latest`.
-- ChromaDB data is stored locally in `./chroma_db` and should not be committed to Git.
+Settings are in [`codeyeti/config/settings.py`](codeyeti/config/settings.py).
 
-## License
+| Setting | Default |
+|---|---|
+| `llm_model` | `qwen2.5:latest` |
+| `chroma_persist_dir` | `./chroma_db` |
+| `chunk_size` / `chunk_overlap` | 1000 / 100 |
+| `top_k_results` | 5 |
+| `execution_timeout` | 30 seconds |
 
-Add a license file if you plan to make this project open source.
+## Project structure
+
+```text
+app.py             Streamlit app (start here)
+codeyeti/
+├── agents/        Code explanation and debugging
+├── config/        Settings
+├── rag/           File loading, chunking, embeddings and retrieval
+├── runner/        Restricted Python execution
+├── summarizer/    Code and project summaries
+├── ui/            Layout and styling
+└── utils/         Shared helpers
+```
